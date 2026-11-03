@@ -117,3 +117,9 @@ vidia-cudnn-cu12).
 vidia-cublas-cu12 and 
 vidia-cudnn-cu12 into the virtualenv and implemented _setup_windows_cuda_dlls() in src/architect/audio/stt.py to register DLL paths and preload cublas64_12.dll. Default STT in config.yaml is now device: cuda, compute_type: float16, with automatic fallback to CPU int8 if CUDA libraries are ever unavailable.
 - Consequences / how to revisit: Transcriptions run with hardware acceleration on the RTX 5060 Laptop GPU.
+
+### 2026-11-03 D-020: Skip Open Interpreter in favor of deterministic allowlisted tools (P3-T10)
+- Context: PLAN P3-T10 requests evaluating whether Open Interpreter is needed.
+- Options considered: Include Open Interpreter inside a container sandbox; skip it and use specific allowlisted tools.
+- Decision: Skip Open Interpreter. Rationale: Arbitrary code/shell execution introduces catastrophic prompt injection and sandbox escape risks. All core MVP requirements (journaling, reminders, sandboxed files, app launching) are fully satisfied by deterministic, schema-validated, audited tools.
+- Consequences / how to revisit: If users explicitly request running Python scripts in a later phase, re-evaluate sandboxing inside an isolated container with no filesystem or network access.

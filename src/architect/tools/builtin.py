@@ -1,11 +1,13 @@
-"""Harmless built-in tools used to exercise the agent loop (P1-T5)."""
+"""Harmless built-in tools used to exercise the agent loop (P1-T5, P3)."""
 
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 from typing import Any, ClassVar
 
 from architect.tools.base import RiskLevel, Tool
+from architect.tools.permissions import PermissionManager
 from architect.tools.registry import ToolRegistry
 
 
@@ -42,8 +44,15 @@ class EchoTool(Tool):
         return str(args["text"])
 
 
-def default_registry(reminder_service: Any = None) -> ToolRegistry:
+def default_registry(
+    *,
+    permissions: PermissionManager | None = None,
+    reminder_service: Any = None,
+    journal_dir: str | Path = "~/Journal",
+) -> ToolRegistry:
+    """Build the default tool registry with all available tools configured."""
     tools: list[Tool] = [GetTimeTool(), EchoTool()]
+
     if reminder_service is not None:
         from architect.tools.reminders import CancelReminderTool, ListRemindersTool, SetReminderTool
 
@@ -54,4 +63,21 @@ def default_registry(reminder_service: Any = None) -> ToolRegistry:
                 CancelReminderTool(reminder_service),
             ]
         )
-    return ToolRegistry(tools)
+
+    if permissions is not None:
+        from architect.tools.apps import OpenAppTool
+        from architect.tools.files import ListDirTool, ReadFileTool, WriteFileTool
+        from architect.tools.journal import JournalAppendTool, JournalReadTool
+
+        tools.extend(
+            [
+                ReadFileTool(permissions),
+                WriteFileTool(permissions),
+                ListDirTool(permissions),
+                OpenAppTool(permissions),
+                JournalAppendTool(journal_dir=journal_dir, permissions=permissions),
+                JournalReadTool(journal_dir=journal_dir, permissions=permissions),
+            ]
+        )
+
+    return ToolRegistry(tools, permissions=permissions)
