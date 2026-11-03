@@ -42,5 +42,16 @@ class EchoTool(Tool):
         return str(args["text"])
 
 
-def default_registry() -> ToolRegistry:
-    return ToolRegistry([GetTimeTool(), EchoTool()])
+def default_registry(reminder_service: Any = None) -> ToolRegistry:
+    tools: list[Tool] = [GetTimeTool(), EchoTool()]
+    if reminder_service is not None:
+        from architect.tools.reminders import CancelReminderTool, ListRemindersTool, SetReminderTool
+
+        tools.extend(
+            [
+                SetReminderTool(reminder_service),
+                ListRemindersTool(reminder_service),
+                CancelReminderTool(reminder_service),
+            ]
+        )
+    return ToolRegistry(tools)
