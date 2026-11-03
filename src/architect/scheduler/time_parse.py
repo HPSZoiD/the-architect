@@ -126,7 +126,7 @@ def parse_time(
             hour = int(h_str)
             minute = int(m_str or 0)
             if ampm is None:
-                if hour <= 12:
+                if 1 <= hour <= 12:
                     raise AmbiguousTimeError(
                         f"Time '{raw}' is ambiguous. Please specify AM or PM (e.g. '{day_kw} at {hour} PM')."
                     )
@@ -164,7 +164,7 @@ def parse_time(
         ampm = clock_match.group(3)
 
         if ampm is None:
-            if hour <= 12:
+            if 1 <= hour <= 12:
                 raise AmbiguousTimeError(
                     f"Time '{raw}' is ambiguous. Please specify AM or PM (e.g. '{hour} AM' or '{hour} PM')."
                 )

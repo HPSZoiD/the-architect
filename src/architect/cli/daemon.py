@@ -15,13 +15,27 @@ def run_daemon(
     *,
     action: str,
     foreground: bool = False,
+    json_output: bool = False,
     config_dir: str | None = None,
 ) -> int:
     service = DaemonService(config_dir=config_dir)
 
     if action == "status":
         info = service.status()
-        print(json.dumps(info, indent=2))
+        if json_output:
+            print(json.dumps(info, indent=2))
+        else:
+            state_str = f"RUNNING (PID: {info['pid']})" if info["running"] else "STOPPED"
+            print("Architect Daemon Status")
+            print("-----------------------")
+            print(f"State:            {state_str}")
+            print(f"Voice Loop:       {'Enabled' if info.get('voice_enabled') else 'Disabled'}")
+            print(f"DND Window:       {'Active' if info.get('dnd_active') else 'Inactive'}")
+            print(f"Next Reminder:    {info.get('next_reminder') or 'None'}")
+            print(f"Last Briefing:    {info.get('last_briefing_time') or 'Never'}")
+            print(f"Reminders Active: {info.get('reminders_count', 0)}")
+            print(f"Facts in Memory:  {info.get('facts_count', 0)}")
+            print(f"Notes Indexed:    {info.get('notes_indexed_count', 0)}")
         return 0 if info["running"] else 1
 
     if action == "stop":

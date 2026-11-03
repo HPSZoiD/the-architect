@@ -1,9 +1,10 @@
-"""Background service daemon orchestration (P5-T1)."""
+"""Background service daemon orchestration (P5-T1, P5-T5, P5-T10)."""
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import datetime as dt
 import os
 import signal
 import sys
@@ -13,7 +14,11 @@ from typing import Any
 
 from architect.core.logging_setup import get_logger
 from architect.core.settings import Settings
+from architect.daemon.collectors import BriefingDataCollector
+from architect.daemon.generator import BriefingGenerator
 from architect.daemon.pidfile import PidLock, is_process_alive
+from architect.daemon.politeness import BriefingPlaybackController
+from architect.daemon.trigger import BriefingTriggerManager
 from architect.memory.facts import FactStore
 from architect.memory.index import NoteIndex
 from architect.scheduler.service import ReminderService
@@ -31,7 +36,7 @@ logger = get_logger("daemon.service")
 
 
 class DaemonService:
-    """The central background daemon owning the scheduler, memory, and voice loop."""
+    """The central background daemon owning the scheduler, memory, briefing, and voice loop."""
 
     def __init__(
         self,
@@ -47,6 +52,16 @@ class DaemonService:
         self.fact_store = FactStore()
         self.note_index = NoteIndex()
         self.reminder_service = ReminderService()
+
+        # Briefing subsystems
+        self.trigger_mgr = BriefingTriggerManager()
+        self.collector = BriefingDataCollector(
+            journal_dir=self.settings.paths.journal_dir,
+            reminder_service=self.reminder_service,
+            fact_store=self.fact_store,
+        )
+        self.generator = BriefingGenerator(user_address=self.settings.profile.user_address)
+        self.playback = BriefingPlaybackController()
 
         # Tools & Permissions
         self.permission_mgr = PermissionManager(
@@ -90,6 +105,23 @@ class DaemonService:
         reg.register(SearchNotesTool(self.note_index, permissions=self.permission_mgr))
         return reg
 
+    async def check_and_run_briefing(self) -> bool:
+        """Evaluate if morning briefing should fire and deliver it."""
+        if not self.trigger_mgr.should_trigger():
+            return False
+
+        logger.info("Morning briefing triggered. Collecting data...")
+        data = self.collector.collect()
+        script = await self.generator.generate(data)
+        success = await self.playback.deliver_briefing(
+            script,
+            audio_available=self.settings.features.voice_enabled,
+        )
+        if success:
+            self.trigger_mgr.record_triggered()
+            logger.info("Morning briefing completed successfully.")
+        return success
+
     async def start(self) -> None:
         """Run the daemon service until stopped or signaled."""
         self.pid_lock.acquire()
@@ -105,9 +137,20 @@ class DaemonService:
             with contextlib.suppress(NotImplementedError):
                 loop.add_signal_handler(sig, self.request_stop)
 
+        # Check briefing on startup
+        with contextlib.suppress(Exception):
+            await self.check_and_run_briefing()
+
+        # Main daemon loop
         try:
+            counter = 0
             while not self.shutdown_event.is_set():
                 await asyncio.sleep(1.0)
+                counter += 1
+                # Periodically check briefing trigger every 60s
+                if counter % 60 == 0:
+                    with contextlib.suppress(Exception):
+                        await self.check_and_run_briefing()
         finally:
             await self._cleanup()
 
@@ -123,11 +166,16 @@ class DaemonService:
         logger.info("Architect Daemon stopped cleanly.")
 
     def status(self) -> dict[str, Any]:
-        """Check live daemon status."""
+        """Check live daemon status (P5-T10)."""
         is_running, pid = self.pid_lock.is_locked()
         jobs_count = 0
+        next_reminder_str: str | None = None
         with contextlib.suppress(Exception):
-            jobs_count = len(self.reminder_service.list_reminders())
+            active_reminders = self.reminder_service.list_reminders()
+            jobs_count = len(active_reminders)
+            if active_reminders:
+                next_r = active_reminders[0]
+                next_reminder_str = f"{next_r.run_time.strftime('%Y-%m-%d %H:%M')} — {next_r.message}"
 
         facts_count = 0
         with contextlib.suppress(Exception):
@@ -137,12 +185,20 @@ class DaemonService:
         with contextlib.suppress(Exception):
             notes_count = self.note_index.count()
 
+        now_time = dt.datetime.now().time()
+        dnd_active = self.trigger_mgr.is_in_dnd(now_time)
+        last_briefing = self.trigger_mgr.last_briefing_time()
+
         return {
             "running": is_running,
             "pid": pid,
+            "next_reminder": next_reminder_str,
+            "last_briefing_time": last_briefing,
+            "dnd_active": dnd_active,
             "reminders_count": jobs_count,
             "facts_count": facts_count,
             "notes_indexed_count": notes_count,
+            "voice_enabled": self.settings.features.voice_enabled,
         }
 
     def stop_running_process(self, timeout_s: float = 5.0) -> bool:

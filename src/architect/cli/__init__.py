@@ -98,6 +98,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     stat = subparsers.add_parser("status", help="show live system status")
     stat.add_argument(
+        "--json",
+        action="store_true",
+        dest="json_output",
+        help="output status in JSON format",
+    )
+    stat.add_argument(
         "--config-dir",
         default=None,
         help="directory containing config.yaml",
@@ -156,6 +162,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
             return run_daemon(
                 action="status",
+                json_output=getattr(args, "json_output", False),
                 config_dir=args.config_dir,
             )
         if args.command == "install-service":
