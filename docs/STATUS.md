@@ -17,8 +17,9 @@ Last updated: 2026-11-03 (Phase 0)
 
 ## Not working / pending
 
-- Hardware spikes P0-T5, T6, T8: require microphone + speakers; not yet run by the agent.
-- STT/TTS benchmarks: figures pending until mic/speaker runs.
+- Hardware spikes P0-T5, T6, T8: **skipped by user waiver** (2026-11-03, D-008).
+  Scripts remain in `scripts/`; benchmarks must be re-run for Phase 2 voice latency
+  targets. Wake word is feature-flagged OFF until then.
 - Nothing from Phase 1+ exists.
 
 ## Test suite

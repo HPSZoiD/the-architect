@@ -7,12 +7,18 @@ All numbers measured on this machine; targets come from the plan.
 
 | Metric | Target | Measured | Verdict |
 |---|---|---|---|
-| STT: transcribe 5 s clip (faster-whisper, base.en) | < 1.5 s | *pending P0-T5 (needs mic)* | pending |
-| TTS: time-to-first-audio (Kokoro) | < 0.8 s | *pending P0-T6 (needs speakers)* | pending |
+| STT: transcribe 5 s clip (faster-whisper, base.en) | < 1.5 s | — | **SKIPPED (user waiver)** |
+| TTS: time-to-first-audio (Kokoro) | < 0.8 s | — | **SKIPPED (user waiver)** |
 | Fast LLM: time-to-first-token (openai/gpt-oss-120b via Groq) | < 1.0 s | 1.08–1.78 s cold-start runs incl. Python+TLS bootstrap; **0.61–0.82 s warm** (3 samples in-process) | **PASS warm** (see note) |
 | Fast LLM TTFT (qwen/qwen3.8-27b comparison) | < 1.0 s | 0.409–0.510 s warm (3 samples) | PASS, faster alternative |
-| Wake word detections | >= 8/10 utterances | *pending P0-T8 (needs mic)* | pending |
-| Wake-word false positives (5 min) | <= 2 | *pending P0-T8* | pending |
+| Wake word detections | >= 8/10 utterances | — | **SKIPPED (user waiver)** |
+| Wake-word false positives (5 min) | <= 2 | — | **SKIPPED (user waiver)** |
+
+> Waiver recorded 2026-11-03: user trusts the accuracy/latency of the STT stack
+> from prior experience and chose to skip the mic-dependent spikes. Wake word
+> remains feature-flagged OFF (`config.yaml`), so push-to-talk is the default
+> trigger per plan. Audio benchmarks MUST be run in P2 when voice-loop latency
+> targets (P2 exit criteria) are enforced — scripts are ready in `scripts/`.
 
 ### Heavy tier measurements (local keyless proxy, http://127.0.0.1:9655/v1)
 

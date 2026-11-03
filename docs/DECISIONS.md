@@ -41,3 +41,9 @@
 - Options considered: keep gpt-oss-120b; switch to qwen3.8-27b; llama family (not currently listed by Groq on this account).
 - Decision: keep `openai/gpt-oss-120b` (meets target warm). Keep `qwen/qwen3.8-27b` documented as the swap if warm latency regresses.
 - Consequences / how to revisit: Re-measure with persistent client in P1; router thresholds set against warm numbers.
+
+### 2026-11-03 D-008: Hardware audio spikes (P0-T5/T6/T8) skipped by user decision
+- Context: STT/TTS/wake-word benchmarks require a live microphone session; user stated trust in faster-whisper accuracy from prior experience and chose to skip them "for now".
+- Options considered: run the 3 mic spikes now; defer to Phase 2.
+- Decision: skip with explicit user waiver. Mitigations: wake word stays DISABLED in config (push-to-talk becomes default trigger per plan), spike scripts remain ready, and the P2 exit criteria (median end-of-speech?first-audio <= 1.5 s etc.) cannot be met without real measurements, so the benchmarks will be run there.
+- Consequences / how to revisit: P0 audio exit criteria are marked waived, not passed. If P2 latency numbers miss targets, revisit STT model_size / TTS throughput using these same scripts.
