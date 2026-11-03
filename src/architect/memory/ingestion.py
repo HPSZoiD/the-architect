@@ -257,3 +257,4 @@ class NotesScanner:
 
         self._save_cache()
         return chunks_to_upsert, deleted_chunk_ids
+

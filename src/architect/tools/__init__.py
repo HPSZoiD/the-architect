@@ -17,6 +17,7 @@ from architect.tools.builtin import EchoTool, GetTimeTool, default_registry
 from architect.tools.files import ListDirTool, ReadFileTool, WriteFileTool
 from architect.tools.journal import JournalAppendTool, JournalReadTool
 from architect.tools.memory import ForgetFactTool, ListFactsTool, RememberFactTool
+from architect.tools.notes import SearchNotesTool, parse_date_query
 from architect.tools.permissions import AuditLogger, PermissionManager, delimit_untrusted_data
 from architect.tools.registry import ToolRegistry
 from architect.tools.reminders import CancelReminderTool, ListRemindersTool, SetReminderTool
@@ -41,6 +42,7 @@ __all__ = [
     "ReadFileTool",
     "RememberFactTool",
     "RiskLevel",
+    "SearchNotesTool",
     "SetReminderTool",
     "Tool",
     "ToolError",
@@ -51,4 +53,5 @@ __all__ = [
     "WriteFileTool",
     "default_registry",
     "delimit_untrusted_data",
+    "parse_date_query",
 ]

@@ -40,6 +40,43 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="list audio devices and exit",
     )
+
+    idx = subparsers.add_parser("index", help="manage the notes index")
+    idx.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="rebuild index from scratch",
+    )
+    idx.add_argument(
+        "--sync",
+        action="store_true",
+        help="incrementally sync notes",
+    )
+    idx.add_argument(
+        "--config-dir",
+        default=None,
+        help="directory containing config.yaml",
+    )
+
+    mem = subparsers.add_parser("memory", help="manage user fact memory")
+    mem.add_argument(
+        "action",
+        choices=["export", "wipe"],
+        help="action to perform (export or wipe)",
+    )
+    mem.add_argument(
+        "--output",
+        "-o",
+        dest="output_file",
+        default=None,
+        help="output file for export",
+    )
+    mem.add_argument(
+        "--yes",
+        "-y",
+        action="store_true",
+        help="skip confirmation prompt for wipe",
+    )
     return parser
 
 
@@ -61,6 +98,22 @@ def main(argv: Sequence[str] | None = None) -> int:
                     config_dir=args.config_dir,
                     show_devices=args.list_devices,
                 )
+            )
+        if args.command == "index":
+            from architect.cli.index import run_index
+
+            return run_index(
+                rebuild=args.rebuild,
+                sync=args.sync,
+                config_dir=args.config_dir,
+            )
+        if args.command == "memory":
+            from architect.cli.memory import run_memory
+
+            return run_memory(
+                action=args.action,
+                output_file=args.output_file,
+                force=args.yes,
             )
     except KeyboardInterrupt:
         return 130

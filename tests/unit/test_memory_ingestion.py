@@ -138,3 +138,4 @@ def test_notes_scanner_lifecycle(tmp_path: Path):
     upserts_5, deletes_5 = scanner_fresh.scan()
     assert upserts_5 == []
     assert deletes_5 == []
+

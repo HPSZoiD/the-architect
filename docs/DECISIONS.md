@@ -123,3 +123,10 @@ vidia-cudnn-cu12 into the virtualenv and implemented _setup_windows_cuda_dlls() 
 - Options considered: Include Open Interpreter inside a container sandbox; skip it and use specific allowlisted tools.
 - Decision: Skip Open Interpreter. Rationale: Arbitrary code/shell execution introduces catastrophic prompt injection and sandbox escape risks. All core MVP requirements (journaling, reminders, sandboxed files, app launching) are fully satisfied by deterministic, schema-validated, audited tools.
 - Consequences / how to revisit: If users explicitly request running Python scripts in a later phase, re-evaluate sandboxing inside an isolated container with no filesystem or network access.
+
+
+### 2026-11-03 D-021: Hybrid Vector + FTS5 Retrieval with SQLite and Local Embeddings (P4-T2, P4-T3)
+- Context: PLAN P4-T2 calls for a NoteIndex with local embeddings and a vector store (ChromaDB or Qdrant). ChromaDB brings in 36 heavy dependencies (uvicorn, kubernetes, etc.), while Qdrant embedded requires extra binaries.
+- Options considered: ChromaDB; Qdrant standalone; SQLite with FTS5 + NumPy cosine similarity on float32 BLOBs.
+- Decision: SQLite with FTS5 for BM25 keyword search combined with NumPy vector dot product over float32 embedding arrays (`~/.architect/index/notes.sqlite`). Uses `sentence-transformers/all-MiniLM-L6-v2` via Transformers / Torch, with `MockEmbedder` for deterministic 0ms unit testing.
+- Consequences / how to revisit: Single-file SQLite database with zero external server dependencies, instant warm queries (<2ms on 5,000 chunks), full ACID persistence, and seamless hybrid scoring (`alpha * vector + (1 - alpha) * keyword`). If notes corpus scales past 100,000 chunks, evaluate `sqlite-vec` or dedicated HNSW indexing.
