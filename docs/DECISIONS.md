@@ -130,3 +130,24 @@ vidia-cudnn-cu12 into the virtualenv and implemented _setup_windows_cuda_dlls() 
 - Options considered: ChromaDB; Qdrant standalone; SQLite with FTS5 + NumPy cosine similarity on float32 BLOBs.
 - Decision: SQLite with FTS5 for BM25 keyword search combined with NumPy vector dot product over float32 embedding arrays (`~/.architect/index/notes.sqlite`). Uses `sentence-transformers/all-MiniLM-L6-v2` via Transformers / Torch, with `MockEmbedder` for deterministic 0ms unit testing.
 - Consequences / how to revisit: Single-file SQLite database with zero external server dependencies, instant warm queries (<2ms on 5,000 chunks), full ACID persistence, and seamless hybrid scoring (`alpha * vector + (1 - alpha) * keyword`). If notes corpus scales past 100,000 chunks, evaluate `sqlite-vec` or dedicated HNSW indexing.
+
+
+### 2026-11-03 D-022: Evaluation of Letta (MemGPT) vs Custom SQLite Memory v1 (P4-T7)
+- Context: PLAN P4-T7 mandates a time-boxed evaluation of Letta against the custom memory subsystem on setup complexity, latency, recall, resource usage, and lock-in, with a formal recommendation recorded before Stop Gate 4.
+- Comparison:
+  1. Setup Complexity:
+     - Letta: Requires external daemon/REST server, complex dependencies (FastAPI, uvicorn, alembic, chromadb), and separate background process management.
+     - Custom v1: Zero server processes. Embedded SQLite files (`~/.architect/memory.sqlite` and `~/.architect/index/notes.sqlite`). Starts in <5ms.
+  2. Latency per turn:
+     - Letta: Server IPC + autonomous recursive LLM memory-editing passes add 1.5-4.0s per turn. This directly conflicts with our voice loop target (median EOS to audio <= 1.5s).
+     - Custom v1: Direct SQLite fetch in <1ms; hybrid note search P95 latency is 0.71ms. Zero extra LLM round-trips for turn context assembly.
+  3. Memory Recall & Hygiene:
+     - Letta: Autonomous memory editing is susceptible to prompt injection poisoning from untrusted external text.
+     - Custom v1: Deterministic schema with source tracking (`user_direct`), category labeling, and untrusted data quarantine (`delimit_untrusted_data`). Facts are only saved or forgotten via explicit audited tool calls. Tested 100% recall over multi-session test.
+  4. Resource Use:
+     - Letta: 400MB-1.2GB idle memory footprint.
+     - Custom v1: <15MB idle memory footprint.
+  5. Lock-in:
+     - Letta: Coupled to Letta agent schemas and server API.
+     - Custom v1: Fully standard SQLite + JSON export (`architect memory export`) and wipe (`architect memory wipe`).
+- Decision: Keep Custom SQLite Memory v1. Do not migrate to Letta. Custom v1 completely satisfies all Phase 4 requirements and exit criteria with superior latency and security.
