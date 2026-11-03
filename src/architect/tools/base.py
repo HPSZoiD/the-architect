@@ -29,6 +29,22 @@ class ToolExecutionError(ToolError):
     pass
 
 
+class PermissionDeniedError(ToolError):
+    """Raised when an operation violates sandbox or permission policies."""
+
+
+class ConfirmationDeniedError(PermissionDeniedError):
+    """Raised when the user denies confirmation for a tool."""
+
+
+class ConfirmationTimeoutError(PermissionDeniedError):
+    """Raised when confirmation times out without an answer."""
+
+
+class DangerousToolDisabledError(PermissionDeniedError):
+    """Raised when a dangerous tool is invoked but disabled in configuration."""
+
+
 class Tool(ABC):
     """A callable capability exposed to the LLM.
 

@@ -44,6 +44,9 @@ Last updated: 2026-11-03 (Phase 2 voice loop implemented and unit-verified)
   - P2-T10: Voice CLI command (rchitect voice) wiring the full loop with voice mode system prompt addendum (oice_addendum.md).
   - P2-T11: Latency instrumentation (latency.py) recording per-turn timings to oice_latency.jsonl and summary reporting via scripts/voice_latency_report.py.
 
+- **Phase 3 (Hands: Tools, Scheduler, Permissions)**:
+  - P3-T1: Permission layer and safety model fully implemented. docs/SAFETY.md published; PermissionManager and AuditLogger in src/architect/tools/permissions.py; path sandbox with canonicalization (Path.resolve()) preventing traversal attacks; app allowlist; risk levels (safe, confirm, dangerous); fail-closed confirmation with 15s timeout; audit logging to udit.jsonl; full integration into ToolRegistry. 13 unit tests added.
+
 ## Not working / pending
 
 - Hardware spikes P0-T5, T6, T8: **skipped by user waiver** (2026-11-03, D-008). Wake word is feature-flagged OFF until hardware check.
@@ -56,10 +59,10 @@ Last updated: 2026-11-03 (Phase 2 voice loop implemented and unit-verified)
 
 ## Test suite
 
-163 unit tests, all passing:
+176 unit tests, all passing:
 - Core config, logging, event bus: 18 tests
 - Brain (router, agent, conversation, tools, LLM providers): 68 tests
 - Audio (io, vad, ptt, stt, tts, wake, textnorm, speaker, state, session, latency): 77 tests
 
 uff check, 
-uff format --check, and mypy clean across all 66 source files.
+uff format --check, and mypy clean across all 68 source files.

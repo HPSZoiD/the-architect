@@ -163,7 +163,18 @@ class AudioConfig(_Strict):
 
 class PathsConfig(_Strict):
     journal_dir: str = "~/Journal"
-    allowed_paths: list[str] = Field(default_factory=list)
+    allowed_paths: list[str] = Field(
+        default_factory=lambda: ["~/Journal", "~/Documents/SecondBrain", "~/Schedule"]
+    )
+
+
+class SecurityConfig(_Strict):
+    dangerous_tools_enabled: bool = False
+    allowed_apps: list[str] = Field(
+        default_factory=lambda: ["notepad", "calculator", "calc", "explorer"]
+    )
+    audit_log: str = "~/.architect/audit.jsonl"
+    confirm_timeout_s: float = 15.0
 
 
 class LoggingConfig(_Strict):
@@ -190,6 +201,7 @@ class Settings(_Strict):
     agent: AgentConfig = AgentConfig()
     audio: AudioConfig = AudioConfig()
     paths: PathsConfig = PathsConfig()
+    security: SecurityConfig = SecurityConfig()
     logging: LoggingConfig = LoggingConfig()
     features: FeaturesConfig = FeaturesConfig()
 

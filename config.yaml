@@ -121,6 +121,16 @@ paths:
     - "~/Documents/SecondBrain"
     - "~/Schedule"
 
+security:
+  dangerous_tools_enabled: false
+  allowed_apps:
+    - notepad
+    - calculator
+    - calc
+    - explorer
+  audit_log: "~/.architect/audit.jsonl"
+  confirm_timeout_s: 15.0
+
 logging:
   level: INFO
   dir: "~/.architect/logs"    # JSON lines; never full audio or secrets
