@@ -160,3 +160,4 @@ class ContextAssembler:
 
         logger.info(breakdown.log_summary())
         return messages, breakdown
+

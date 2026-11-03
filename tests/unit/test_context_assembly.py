@@ -116,3 +116,4 @@ def test_context_assembler_history_budget_trimming():
 def test_estimate_tokens():
     assert estimate_tokens("hello world") >= 1
     assert estimate_tokens("a" * 400) == 100
+

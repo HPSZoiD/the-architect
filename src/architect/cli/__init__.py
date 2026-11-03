@@ -77,6 +77,31 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip confirmation prompt for wipe",
     )
+
+    dmon = subparsers.add_parser("daemon", help="manage the background daemon service")
+    dmon.add_argument(
+        "action",
+        choices=["start", "stop", "restart", "status"],
+        help="daemon action",
+    )
+    dmon.add_argument(
+        "--foreground",
+        "-f",
+        action="store_true",
+        help="run in foreground instead of background",
+    )
+    dmon.add_argument(
+        "--config-dir",
+        default=None,
+        help="directory containing config.yaml",
+    )
+
+    stat = subparsers.add_parser("status", help="show live system status")
+    stat.add_argument(
+        "--config-dir",
+        default=None,
+        help="directory containing config.yaml",
+    )
     return parser
 
 
@@ -114,6 +139,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                 action=args.action,
                 output_file=args.output_file,
                 force=args.yes,
+            )
+        if args.command == "daemon":
+            from architect.cli.daemon import run_daemon
+
+            return run_daemon(
+                action=args.action,
+                foreground=args.foreground,
+                config_dir=args.config_dir,
+            )
+        if args.command == "status":
+            from architect.cli.daemon import run_daemon
+
+            return run_daemon(
+                action="status",
+                config_dir=args.config_dir,
             )
     except KeyboardInterrupt:
         return 130
