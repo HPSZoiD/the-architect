@@ -10,13 +10,15 @@ Last updated: 2026-11-03 (Phase 0)
 - Logging P0-T3: JSONL to `~/.architect/logs/YYYYMMDD.jsonl`, secret redaction (incl. bearer/api_key/sk-/gsk_), no audio logs. 5 unit tests.
 - Event bus P0-T3: sync + async handlers, `on/off/emit/emit_async`. 7 unit tests.
 - `scripts/verify_stack.py`: imports + versions of base and audio stacks verified OK on this machine (see `BENCHMARKS.md`).
-- Spike scripts written for STT / TTS / LLM / wake word (manual, need mic + `.env` keys).
+- LLM spike P0-T7 **run and verified**:
+  - Fast: `openai/gpt-oss-120b` on Groq. Best TTFT 0.61 s warm (measured via gpt-oss reasoning-aware code; cold processes ~1.3 s).
+  - Heavy: local keyless proxy `http://127.0.0.1:9655/v1` exposing DeepSeek Web models. Model `deepseek-reasoner` TTFT ~1.41-1.48 s, streaming works. `deepseek-v4-pro` alternative measured.
+- Spike scripts written for STT / TTS / wake word (manual, need mic).
 
 ## Not working / pending
 
 - Hardware spikes P0-T5, T6, T8: require microphone + speakers; not yet run by the agent.
-- LLM spike P0-T7: requires API keys in `.env` (user will add them); not yet run.
-- `BENCHMARKS.md` targets: only template targets recorded until spikes run.
+- STT/TTS benchmarks: figures pending until mic/speaker runs.
 - Nothing from Phase 1+ exists.
 
 ## Test suite

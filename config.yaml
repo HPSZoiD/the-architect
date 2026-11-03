@@ -6,12 +6,12 @@ profile:
 model:
   fast:
     provider: openai_compatible   # openai_compatible | anthropic
-    model: "llama-3.1-8b-instant" # EXAMPLE ONLY - P0-T7 verifies against live API
+    model: "openai/gpt-oss-120b"  # verified on Groq via /models + P0-T7 spike
     temperature: 0.3
     timeout_s: 30
   heavy:
     provider: openai_compatible
-    model: "llama-3.3-70b-versatile" # EXAMPLE ONLY - swap to best planning model
+    model: "deepseek-reasoner" # local proxy 127.0.0.1:9655, DeepSeek-V4-Flash thinking mode; no API key needed
     temperature: 0.4
     timeout_s: 60
 

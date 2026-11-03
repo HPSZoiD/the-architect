@@ -29,3 +29,15 @@
 - Options considered: Fully automatic threshold-only counting; interactive ENTER-marking.
 - Decision: Interactive marking (user presses ENTER per utterance); matches 10-utterance protocol from plan, avoids overengineering at P0.
 - Consequences / how to revisit: Replace with waveform-based detection in P2 if numbers look suspicious.
+
+### 2026-11-03 D-006: Heavy tier is a keyless local OpenAI-compatible proxy (DeepSeek Web)
+- Context: `ARCHITECT_HEAVY_BASE_URL=http://127.0.0.1:9655` responded 200 to `/v1/models` with no auth, and completes chat/streaming without a key.
+- Options considered: Anthropic/OpenAI cloud heavy; the local proxy (`deepseek-reasoner`); `deepseek-v4-pro`.
+- Decision: heavy = `openai_compatible`, model `deepseek-reasoner` (DeepSeek-V4-Flash thinking mode). No API key required; empty `ARCHITECT_HEAVY_API_KEY` is valid. Backup aliases noted in BENCHMARKS.md.
+- Consequences / how to revisit: Heavy tier depends on this proxy staying up; if it disappears, swap by config only. Anthropic adapter (P1-T1) stays available.
+
+### 2026-11-03 D-007: Fast tier model = openai/gpt-oss-120b; qwen3.8-27b flagged as faster alternative
+- Context: User requested gpt-oss-120b. Cold single-shot runs showed TTFT ~1.1-1.8 s (>1.0 s target), but that includes per-process TLS/SDK bootstrap. Warm in-process TTFT: 0.61-0.82 s; qwen/qwen3.8-27b: 0.41-0.51 s (fastest stable).
+- Options considered: keep gpt-oss-120b; switch to qwen3.8-27b; llama family (not currently listed by Groq on this account).
+- Decision: keep `openai/gpt-oss-120b` (meets target warm). Keep `qwen/qwen3.8-27b` documented as the swap if warm latency regresses.
+- Consequences / how to revisit: Re-measure with persistent client in P1; router thresholds set against warm numbers.
