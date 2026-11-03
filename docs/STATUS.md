@@ -45,14 +45,17 @@ ead_file, write_file, list_dir) in src/architect/tools/files.py. Atomic writes, 
   - P3-T10: Open Interpreter evaluated and skipped in favor of deterministic tools (D-020).
   - P3-T11: Phase 3 evaluation set (	ests/eval/p3_cases.yaml, 22 cases covering reminders, journaling, sandboxed files, traversal blocks, and prompt injection).
 
+- **Phase 4 (Memory & Notes Search)**:
+  - P4-T5 & P4-T6: Persistent SQLite fact store (\src/architect/memory/facts.py\) storing user facts and rolling conversation summaries with source tracking and timestamps. Bounded core memory block generator (<=800 tokens). Memory hygiene commands (JSON export, permanent wipe). Memory tools (emember_fact\, \orget_fact\, \list_facts\) integrated into registry. 7 unit tests added.
+
 ## Not working / pending
 
 - Wake word is feature-flagged OFF until hardware check.
-- Phase 4+ not started.
+- Notes vector index (P4-T1..T4) and context assembly (P4-T8) in progress.
 
 ## Test suite
 
-205 unit tests, all passing:
+212 unit tests, all passing:
 - Core config, logging, event bus: 18 tests
 - Brain (router, agent, conversation, prompts, providers, prompt injection): 71 tests
 - Audio (io, vad, ptt, stt, tts, wake, textnorm, speaker, state, session, latency): 77 tests
@@ -60,4 +63,4 @@ ead_file, write_file, list_dir) in src/architect/tools/files.py. Atomic writes, 
 - Scheduler (time parsing, reminder service, persistence across restarts): 15 tests
 
 uff check, 
-uff format --check, and mypy clean across all 82 source files.
+uff format --check, and mypy clean across all 85 source files.

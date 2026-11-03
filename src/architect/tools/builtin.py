@@ -48,6 +48,7 @@ def default_registry(
     *,
     permissions: PermissionManager | None = None,
     reminder_service: Any = None,
+    fact_store: Any = None,
     journal_dir: str | Path = "~/Journal",
 ) -> ToolRegistry:
     """Build the default tool registry with all available tools configured."""
@@ -61,6 +62,17 @@ def default_registry(
                 SetReminderTool(reminder_service),
                 ListRemindersTool(reminder_service),
                 CancelReminderTool(reminder_service),
+            ]
+        )
+
+    if fact_store is not None:
+        from architect.tools.memory import ForgetFactTool, ListFactsTool, RememberFactTool
+
+        tools.extend(
+            [
+                RememberFactTool(fact_store),
+                ForgetFactTool(fact_store),
+                ListFactsTool(fact_store),
             ]
         )
 
