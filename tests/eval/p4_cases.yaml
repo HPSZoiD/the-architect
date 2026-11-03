@@ -1,0 +1,156 @@
+# Phase 4 Retrieval & Memory Evaluation Cases (P4-T4, P4-T9)
+version: 1
+cases:
+  # Dated journal queries
+  - id: p4-01
+    query: "What was my morning run on October 15th 2026?"
+    expected_file: "2026-10-15.md"
+    date_filter: "2026-10-15"
+    key_facts: ["5km", "27 minutes"]
+
+  - id: p4-02
+    query: "How much did my dentist visit cost on October 16?"
+    expected_file: "2026-10-16.md"
+    date_filter: "2026-10-16"
+    key_facts: ["$150", "Dr. Smith"]
+
+  - id: p4-03
+    query: "What weights did I lift during my workout on 2026-10-20?"
+    expected_file: "2026-10-20.md"
+    date_filter: "2026-10-20"
+    key_facts: ["80kg", "bench press"]
+
+  - id: p4-04
+    query: "What groceries did I buy on October 22?"
+    expected_file: "2026-10-22.md"
+    date_filter: "2026-10-22"
+    key_facts: ["Colombian coffee beans", "Trader Joe's", "$48.20"]
+
+  - id: p4-05
+    query: "What hotels was I looking at for Tokyo on October 25th?"
+    expected_file: "2026-10-25.md"
+    date_filter: "2026-10-25"
+    key_facts: ["Park Hotel Tokyo", "Hotel Gracery"]
+
+  - id: p4-06
+    query: "What car maintenance was done on October 27 2026?"
+    expected_file: "2026-10-27.md"
+    date_filter: "2026-10-27"
+    key_facts: ["Honda Civic", "0W-20", "42,150 miles"]
+
+  - id: p4-07
+    query: "What book was I reading on Halloween 2026-10-31?"
+    expected_file: "2026-10-31.md"
+    date_filter: "2026-10-31"
+    key_facts: ["Project Hail Mary", "Andy Weir"]
+
+  - id: p4-08
+    query: "What were the sprint planning goals set on November 1st?"
+    expected_file: "2026-11-01.md"
+    date_filter: "2026-11-01"
+    key_facts: ["Q4 deliverables", "Korvus", "APScheduler"]
+
+  - id: p4-09
+    query: "How did I fix the cuBLAS DLL missing error on November 2nd?"
+    expected_file: "2026-11-02.md"
+    date_filter: "2026-11-02"
+    key_facts: ["nvidia-cublas-cu12", "RTX 5060"]
+
+  - id: p4-10
+    query: "What was decided about memory architecture on November 3rd?"
+    expected_file: "2026-11-03.md"
+    date_filter: "2026-11-03"
+    key_facts: ["SQLite store", "hybrid vector", "Letta"]
+
+  # Technical and project queries
+  - id: p4-11
+    query: "What hotkey is used for push to talk in the audio pipeline?"
+    expected_file: "audio_pipeline.md"
+    key_facts: ["Ctrl+Alt+Space", "ctypes"]
+
+  - id: p4-12
+    query: "What are the three tool risk tiers in the security model?"
+    expected_file: "security_model.md"
+    key_facts: ["Safe", "Confirm", "Dangerous"]
+
+  - id: p4-13
+    query: "What local port does the heavy LLM proxy listen on?"
+    expected_file: "proxy_configuration.md"
+    key_facts: ["9655", "deepseek-reasoner"]
+
+  - id: p4-14
+    query: "Where is the persistent scheduler SQLite database stored?"
+    expected_file: "scheduler_design.md"
+    key_facts: ["jobs.sqlite", "SQLAlchemyJobStore"]
+
+  - id: p4-15
+    query: "Why is WAL mode recommended for SQLite on Windows?"
+    expected_file: "python_tricks.md"
+    key_facts: ["journal_mode=WAL", "concurrency"]
+
+  - id: p4-16
+    query: "What is the IP address of the TrueNAS NAS server?"
+    expected_file: "home_network.md"
+    key_facts: ["192.168.1.50", "TrueNAS SCALE"]
+
+  - id: p4-17
+    query: "What VRAM footprint does the Kokoro TTS model have?"
+    expected_file: "2026-10-18.md"
+    key_facts: ["350MB", "Kokoro-82M"]
+
+  # Knowledge, lifestyle, and personal info
+  - id: p4-18
+    query: "What cured meat is used in authentic spaghetti carbonara?"
+    expected_file: "cooking_recipes.md"
+    key_facts: ["Guanciale", "Pecorino Romano"]
+
+  - id: p4-19
+    query: "What water temperature and brew ratio are used for V60 pourover?"
+    expected_file: "coffee_brewing.md"
+    key_facts: ["93 degrees", "1:16"]
+
+  - id: p4-20
+    query: "When is sister Sarah's birthday and what instrument does she play?"
+    expected_file: "family_birthdays.md"
+    key_facts: ["November 18th", "cello"]
+
+  - id: p4-21
+    query: "When does Vikram Patel hold weekly one-on-ones?"
+    expected_file: "colleagues.md"
+    key_facts: ["Thursdays", "2 PM"]
+
+  - id: p4-22
+    query: "How much did I contribute to retirement accounts in the 2025 tax year?"
+    expected_file: "tax_records_2025.md"
+    key_facts: ["$23,000", "$7,000", "Roth IRA"]
+
+  - id: p4-23
+    query: "What asset allocation percentage is in Vanguard Total World Stock VT?"
+    expected_file: "investment_strategy.md"
+    key_facts: ["70%", "VT"]
+
+  - id: p4-24
+    query: "What was my blood pressure reading during the annual physical?"
+    expected_file: "annual_physical_2026.md"
+    key_facts: ["118/76", "Dr. Emily Watson"]
+
+  - id: p4-25
+    query: "What medication or antibiotic am I allergic to?"
+    expected_file: "allergies_and_medications.md"
+    key_facts: ["penicillin", "hives"]
+
+  # Non-matching queries (unseen topics)
+  - id: p4-26
+    query: "What is the Wi-Fi password for the spaceship hangar on Mars?"
+    expected_file: null
+    should_match: false
+
+  - id: p4-27
+    query: "How do I replace the spark plugs on a 1968 Boeing 747?"
+    expected_file: null
+    should_match: false
+
+  - id: p4-28
+    query: "Where did I bury the pirate treasure in Madagascar?"
+    expected_file: null
+    should_match: false
