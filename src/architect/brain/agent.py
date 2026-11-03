@@ -13,6 +13,7 @@ from architect.brain.llm import LLMError, LLMProvider
 from architect.brain.router import Router, RoutingDecision
 from architect.core.logging_setup import get_logger
 from architect.tools.base import ToolError
+from architect.tools.permissions import ConfirmCallback
 from architect.tools.registry import ToolRegistry
 
 EventCallback = Callable[["AgentEvent"], None]
@@ -46,12 +47,14 @@ class Agent:
         router: Router,
         conversation: ConversationState,
         max_tool_steps: int = 5,
+        confirm_fn: ConfirmCallback | None = None,
     ) -> None:
         self._get_provider = get_provider
         self.registry = registry
         self.router = router
         self.conversation = conversation
         self.max_tool_steps = max_tool_steps
+        self.confirm_fn = confirm_fn
         self._logger = get_logger("brain.agent")
 
     async def run(
@@ -60,8 +63,10 @@ class Agent:
         *,
         override: str | None = None,
         on_event: EventCallback | None = None,
+        confirm_fn: ConfirmCallback | None = None,
     ) -> AgentResult:
         emit = on_event or (lambda event: None)
+        active_confirm = confirm_fn or self.confirm_fn
         decision = self.router.decide(user_text, override)
         emit(AgentEvent(type="routing", tier=decision.tier, reason=decision.reason))
         provider = self._get_provider(decision.tier)
@@ -69,6 +74,7 @@ class Agent:
         self.conversation.add_user(user_text)
         tool_calls_log: list[dict[str, Any]] = []
         malformed_seen = False
+        untrusted_context = False
 
         for _ in range(self.max_tool_steps):
             text, calls, error = await self._collect(provider, emit, tools=self.registry.schemas())
@@ -112,7 +118,17 @@ class Agent:
                         arguments=call.arguments,
                     )
                 )
-                result = await self._execute(call)
+                result = await self._execute(
+                    call,
+                    untrusted_context=untrusted_context,
+                    confirm_fn=active_confirm,
+                )
+                try:
+                    tool = self.registry.get(call.name)
+                    if getattr(tool, "returns_untrusted", False):
+                        untrusted_context = True
+                except Exception:
+                    pass
                 self.conversation.add_tool_result(call.id, result)
                 emit(AgentEvent(type="tool_result", name=call.name, result=result))
                 tool_calls_log.append(
@@ -147,9 +163,20 @@ class Agent:
             return "".join(text_parts), calls, str(exc)
         return "".join(text_parts), calls, None
 
-    async def _execute(self, call: ToolCallEvent) -> str:
+    async def _execute(
+        self,
+        call: ToolCallEvent,
+        *,
+        untrusted_context: bool = False,
+        confirm_fn: ConfirmCallback | None = None,
+    ) -> str:
         try:
-            return await self.registry.execute(call.name, call.arguments)
+            return await self.registry.execute(
+                call.name,
+                call.arguments,
+                untrusted_context=untrusted_context,
+                confirm_fn=confirm_fn,
+            )
         except ToolError as exc:
             return f"Error: {exc}"
         except Exception as exc:

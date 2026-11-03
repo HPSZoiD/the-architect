@@ -56,6 +56,7 @@ class Tool(ABC):
     description: ClassVar[str] = ""
     parameters: ClassVar[dict[str, Any]] = {"type": "object", "properties": {}}
     risk_level: ClassVar[RiskLevel] = RiskLevel.SAFE
+    returns_untrusted: ClassVar[bool] = False
 
     @abstractmethod
     async def run(self, args: dict[str, Any]) -> Any:
