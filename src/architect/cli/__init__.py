@@ -102,6 +102,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="directory containing config.yaml",
     )
+
+    subparsers.add_parser("install-service", help="install daemon to auto-start on user login")
+    subparsers.add_parser("uninstall-service", help="uninstall daemon auto-start service")
     return parser
 
 
@@ -155,6 +158,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 action="status",
                 config_dir=args.config_dir,
             )
+        if args.command == "install-service":
+            from architect.daemon.autostart import install_service
+
+            success, msg = install_service()
+            print(msg)
+            return 0 if success else 1
+        if args.command == "uninstall-service":
+            from architect.daemon.autostart import uninstall_service
+
+            success, msg = uninstall_service()
+            print(msg)
+            return 0 if success else 1
     except KeyboardInterrupt:
         return 130
 
