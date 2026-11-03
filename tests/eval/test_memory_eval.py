@@ -25,11 +25,13 @@ from architect.tools.notes import SearchNotesTool
 
 
 @pytest.fixture(scope="module")
-def eval_index():
+def eval_index(tmp_path_factory):
+    tmp_dir = tmp_path_factory.mktemp("eval")
+    cache_path = tmp_dir / "eval_cache.json"
     corpus_dir = Path(__file__).resolve().parent / "notes_corpus"
     embedder = MockEmbedder(dimension=64)
     index = NoteIndex(db_path=":memory:", embedder=embedder)
-    scanner = NotesScanner([corpus_dir], cache_path=Path(".eval_cache.json"))
+    scanner = NotesScanner([corpus_dir], cache_path=cache_path)
     chunks, _ = scanner.scan()
     index.upsert_chunks(chunks)
     return index
