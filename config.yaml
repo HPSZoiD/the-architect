@@ -9,28 +9,110 @@ model:
     model: "openai/gpt-oss-120b"  # verified on Groq via /models + P0-T7 spike
     temperature: 0.3
     timeout_s: 30
+    max_tokens: 1024
+    max_retries: 2
+    retry_backoff_s: 0.5
   heavy:
     provider: openai_compatible
     model: "deepseek-reasoner" # local proxy 127.0.0.1:9655, DeepSeek-V4-Flash thinking mode; no API key needed
     temperature: 0.4
     timeout_s: 60
+    max_tokens: 2048
+    max_retries: 2
+    retry_backoff_s: 0.5
+
+router:
+  # Inputs at or above this length go to the heavy tier.
+  heavy_min_chars: 280
+  # Case-insensitive, whole-word intent triggers for the heavy tier.
+  heavy_keywords:
+    - plan
+    - analyze
+    - analyse
+    - analysis
+    - strategy
+    - strategic
+    - architecture
+    - design
+    - compare
+    - comparison
+    - evaluate
+    - evaluation
+    - research
+    - roadmap
+    - debug
+    - refactor
+    - trade-off
+    - tradeoff
+    - pros and cons
+    - step by step
+    - break down
+    - multi-step
+    - prioritize
+    - prioritise
+    - synthesize
+    - synthesise
+    - outline
+    - recommend
+    - framework
+    - root cause
+    - system design
+    - long-term
+
+agent:
+  max_tool_steps: 5
+  history_token_budget: 6000
 
 audio:
-  input_device: null          # null = OS default; P0-T2 P2 lists devices
+  input_device: null          # null = OS default; `architect voice --list-devices`
   output_device: null
   sample_rate: 16000
-  silence_timeout_ms: 700
+  frame_ms: 30                # mic capture frame size
+  silence_timeout_ms: 700     # endpointing: stop after this much silence
+  min_utterance_ms: 300       # reject shorter clips
+  max_utterance_s: 30
+  pre_roll_ms: 200            # audio kept before speech starts
+  no_speech_timeout_s: 10     # give up if the user never starts speaking
+  barge_in_multiplier: 2.0    # raise VAD threshold while the assistant speaks
+  chime_enabled: true
+  vad:
+    energy_threshold: 0.012
+    noise_ratio: 2.5
+    noise_alpha: 0.95
+  push_to_talk:
+    enabled: true
+    hotkey: "ctrl+alt+space"  # press-to-start; silence ends the utterance
+    use_global_hotkey: true   # Windows; falls back to terminal ENTER
   wake_word:
-    enabled: false            # feature-flagged until P0-T8 proves it
+    enabled: false            # feature-flagged until hardware wake-word check passes
     model: "hey_jarvis"
     threshold: 0.5
   stt:
-    model_size: "base.en"     # EXAMPLE ONLY - verify speed/accuracy tradeoff in P0-T5
-    device: auto              # auto | cpu | cuda
-    compute_type: auto
+    model_size: "base.en"     # verify speed/accuracy during the P2 hardware session
+    device: cuda              # cuda | cpu | auto (RTX 5060 Laptop GPU via float16)
+    compute_type: float16
+    language: "en"
+    beam_size: 1
+    vad_filter: true
+    hallucination_filters:    # known Whisper silence artifacts
+      - "thank you"
+      - "thanks for watching"
+      - "thanks for listening"
+      - "please subscribe"
+      - "subscribe"
+      - "subtitles by"
+      - "amara.org"
+      - "you"
+      - "bye"
+      - "the end"
+      - "blank audio"
+      - "silence"
+      - "music"
   tts:
-    voice: "af_heart"         # EXAMPLE ONLY
+    voice: "af_heart"         # verify during the P2 hardware session
     speed: 1.0
+    lang_code: "a"
+    sample_rate: 24000
 
 paths:
   journal_dir: "~/Journal"

@@ -14,6 +14,7 @@ import importlib
 import json
 import platform
 import sys
+from collections.abc import Mapping
 
 BASE = {
     "pydantic": "pydantic",
@@ -44,7 +45,7 @@ def module_version(mod: object) -> str:
     return str(getattr(mod, "__version__", "unknown"))
 
 
-def import_report(group: str, packages: dict[str, str | None]) -> tuple[list[dict], bool]:
+def import_report(group: str, packages: Mapping[str, str | None]) -> tuple[list[dict], bool]:
     results: list[dict] = []
     all_ok = True
     for dist_name, module_name in packages.items():

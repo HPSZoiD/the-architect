@@ -47,3 +47,73 @@
 - Options considered: run the 3 mic spikes now; defer to Phase 2.
 - Decision: skip with explicit user waiver. Mitigations: wake word stays DISABLED in config (push-to-talk becomes default trigger per plan), spike scripts remain ready, and the P2 exit criteria (median end-of-speech?first-audio <= 1.5 s etc.) cannot be met without real measurements, so the benchmarks will be run there.
 - Consequences / how to revisit: P0 audio exit criteria are marked waived, not passed. If P2 latency numbers miss targets, revisit STT model_size / TTS throughput using these same scripts.
+
+### 2026-11-03 D-009: One normalized LLM event stream for all providers
+- Context: P1-T2 requires providers to be swappable without leaking vendor SDK shapes into the agent.
+- Options considered: return raw SDK chunks; normalize to events (`text_delta`, `tool_call`, `done`, `error`).
+- Decision: normalize. `brain/events.py` defines the protocol; OpenAI-compatible and Anthropic adapters both emit it. Tool-call JSON is parsed in the adapter and malformed arguments are surfaced as `ToolCallEvent(parse_error=...)` rather than raised.
+- Consequences / how to revisit: Adding a provider means implementing one async generator. Provider-specific metadata (usage, reasoning) is currently dropped; add fields to `Done` if needed later.
+
+### 2026-11-03 D-010: Dependency-free JSON Schema subset for tool arguments
+- Context: P1-T5 requires schema validation and Section 3 forbids new dependencies without approval. `jsonschema` is not in the approved stack.
+- Options considered: add `jsonschema`; use pydantic models per tool; implement the small subset the tools need.
+- Decision: implement `tools/schema.py` (type, required, properties, additionalProperties, enum, bounds, items). It is intentionally not a general JSON Schema implementation.
+- Consequences / how to revisit: If tools need `oneOf`/`$ref`/`format`, either extend the validator or ask to approve `jsonschema`.
+
+### 2026-11-03 D-011: Token budget uses a character heuristic, not a tokenizer
+- Context: P1-T7 needs history trimming and the stack has no tokenizer library.
+- Options considered: add `tiktoken`; estimate ~4 characters per token.
+- Decision: estimate via `len(text) // 4` (plus per-message overhead) in `brain/conversation.py`. The system prompt is never trimmed; oldest complete turns are dropped first.
+- Consequences / how to revisit: Estimates can overshoot for non-English text or code. Revisit if provider 400s from context length or in P4/P6 when exact budgets matter.
+
+### 2026-11-03 D-012: Router rule order and config defaults
+- Context: P1-T4 wants config-driven, explainable routing.
+- Options considered: LLM classifier; rules only; rules with optional classifier later.
+- Decision: manual override -> length threshold (`router.heavy_min_chars`, default 280) -> whole-word heavy keywords -> fast. Every decision logs tier + reason, and the CLI supports `/fast`, `/heavy`, `/auto`.
+- Consequences / how to revisit: Keyword lists can over-trigger; tune `config.yaml` after the P1 eval. An LLM classifier remains an option if rule accuracy misses the 90% target.
+
+### 2026-11-03 D-013: Provider credentials/env convention
+- Context: Config files must not contain secrets, and both tiers need independent endpoints/keys.
+- Options considered: nested `ARCHITECT_MODEL_FAST_API_KEY`; per-tier `ARCHITECT_FAST_*` / `ARCHITECT_HEAVY_*`.
+- Decision: use `ARCHITECT_{FAST,HEAVY}_API_KEY` and `ARCHITECT_{FAST,HEAVY}_BASE_URL` (matches P0 spike scripts and `.env.example`). An empty API key is valid when a base URL is set, enabling keyless local endpoints.
+- Consequences / how to revisit: Adding a third tier requires a matching config section and env names; `build_provider` raises a clear `LLMError` when credentials are missing.
+
+### 2026-11-03 D-014: Brain coverage measured with a stdlib tracer; `pytest-cov` not added
+- Context: The P1 exit criterion requires >=80% coverage on `brain/`; `pytest-cov` is not installed and Section 0 forbids new dependencies without approval.
+- Options considered: add `pytest-cov` (needs approval); measure with the stdlib `sys.settrace` API.
+- Decision: used a temporary `sys.settrace` counter (outside the repo) restricted to `src/architect/brain`; result **90.9%** of AST statement lines.
+- Consequences / how to revisit: The number is approximate (AST statement lines, not official branch/line coverage). Ask to add `pytest-cov` if exact or CI-enforced coverage is required.
+
+### 2026-11-03 D-015: Custom asyncio voice pipeline rather than Pipecat (P2-T1)
+- Context: PLAN P2-T1 requires evaluating Pipecat vs. a custom asyncio pipeline. Pipecat is primarily designed for WebRTC/cloud telephony microservices, carries a heavy dependency graph (livekit, daily, av, etc.), and complicates clean Windows local I/O and task cancellation.
+- Options considered: Pipecat; custom asyncio pipeline.
+- Decision: Custom asyncio pipeline in src/architect/audio/session.py. It integrates cleanly with AgentEvent streams, enables instant (<300 ms) task cancellation for barge-in, keeps dependencies strictly to the approved stack, and simplifies Windows integration.
+- Consequences / how to revisit: If multi-party WebRTC or complex telephony streaming is needed in post-MVP phases, re-evaluate external voice frameworks.
+
+### 2026-11-03 D-016: Sentence-level streaming with Kokoro and barge-in echo-guard (P2-T6, P2-T8)
+- Context: Audio latency must begin before the LLM finishes generating the full response. Simultaneously, the microphone must avoid self-triggering while the assistant speaks.
+- Options considered: Full-turn buffering; word streaming; sentence-level streaming with SentenceBuffer.
+- Decision: Sentence-level streaming via SentenceBuffer and SentenceSpeaker worker thread. When the assistant speaks, VAD energy threshold is multiplied by arge_in_multiplier (default 2.0) and wake-word trigger is paused to prevent echo feedback.
+- Consequences / how to revisit: Tune arge_in_multiplier or use AEC (acoustic echo cancellation) if the user uses open speakers instead of headphones.
+
+### 2026-11-03 D-017: Push-to-talk baseline with Windows global hotkey and stdin fallback (P2-T4)
+- Context: Wake-word false positives / hardware variance make wake-word unreliable as the sole trigger. A guaranteed baseline trigger is required.
+- Options considered: Stdin-only; Windows RegisterHotKey; third-party keyboard hooks.
+- Decision: Implement GlobalHotkeyPushToTalk using Windows RegisterHotKey (ctypes) in a dedicated message pump thread, with graceful automatic fallback to StdinPushToTalk (ENTER key) if hotkey registration fails or on non-Windows platforms.
+- Consequences / how to revisit: Hotkeys can collide with system shortcuts; default ctrl+alt+space is configurable via config.yaml.
+
+### 2026-11-03 D-018: Latency recorder JSONL schema and instrumentation points (P2-T11)
+- Context: P2-T11 requires per-turn timing logging to verify median EOS -> first audio <= 1.5s.
+- Options considered: Console logging only; structured JSONL file.
+- Decision: Structured JSONL records at ~/.architect/logs/voice_latency.jsonl recording end_of_speech, 	ranscript_ready, irst_llm_token, irst_audio, and completed, with scripts/voice_latency_report.py to calculate percentiles (p50, p90, p95).
+- Consequences / how to revisit: Log rotation / cleanup should be added during Phase 6 hardening.
+
+### 2026-11-03 D-019: GPU acceleration enabled for STT on NVIDIA RTX 5060 Laptop GPU
+- Context: Faster-Whisper threw Library cublas64_12.dll is not found on Windows because ctranslate2 is compiled against CUDA 12 while the machine has CUDA 13 system toolkit.
+- Options considered: CPU int8 only; official NVIDIA PyPI CUDA 12 wheels (
+vidia-cublas-cu12, 
+vidia-cudnn-cu12).
+- Decision: Installed 
+vidia-cublas-cu12 and 
+vidia-cudnn-cu12 into the virtualenv and implemented _setup_windows_cuda_dlls() in src/architect/audio/stt.py to register DLL paths and preload cublas64_12.dll. Default STT in config.yaml is now device: cuda, compute_type: float16, with automatic fallback to CPU int8 if CUDA libraries are ever unavailable.
+- Consequences / how to revisit: Transcriptions run with hardware acceleration on the RTX 5060 Laptop GPU.

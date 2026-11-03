@@ -49,7 +49,7 @@ def env_key(env_name: str) -> str | None:
     return os.environ.get(env_name)
 
 
-def provider_cfg(settings: Settings, tier: str) -> tuple[str, str, str]:
+def provider_cfg(settings: Settings, tier: str) -> tuple[str, str, str, str | None]:
     cfg = getattr(settings.model, tier)
     provider = cfg.provider
     model = cfg.model

@@ -38,7 +38,7 @@ def main() -> int:
     first_audio_s: float | None = None
     total_chunks = 0
     total_chars = 0
-    played = 0
+    played = 0.0
     synth_done_s: float | None = None
     t_start = time.perf_counter()
 
