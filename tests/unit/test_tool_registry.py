@@ -21,6 +21,38 @@ def test_default_registry_has_expected_tools():
     assert all(schema["type"] == "function" for schema in schemas)
 
 
+def test_default_registry_with_settings_has_full_tools(tmp_path):
+    from architect.core.settings import Settings
+
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(
+        """
+profile:
+  name: "Architect"
+model:
+  fast:
+    provider: openai_compatible
+    model: "dummy"
+  heavy:
+    provider: openai_compatible
+    model: "dummy"
+paths:
+  journal_dir: "~/.architect/tmp_journal"
+""",
+        encoding="utf-8",
+    )
+    settings = Settings.load(str(tmp_path))
+    registry = default_registry(settings=settings)
+    names = {tool.name for tool in registry.list_tools()}
+    assert "write_file" in names
+    assert "read_file" in names
+    assert "set_reminder" in names
+    assert "journal_append" in names
+    assert "remember_fact" in names
+    assert "search_notes" in names
+    assert "open_app" in names
+
+
 async def test_echo_returns_text():
     registry = default_registry()
     assert await registry.execute("echo", {"text": "hi"}) == "hi"

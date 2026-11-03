@@ -57,7 +57,7 @@ async def run_voice(
     audio = settings.audio
 
     builder = PromptBuilder()
-    registry = default_registry()
+    registry = default_registry(settings=settings)
     conversation = ConversationState(
         system_prompt=builder.build(
             profile=settings.profile,

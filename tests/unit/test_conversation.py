@@ -51,3 +51,25 @@ def test_estimate_tokens_is_stable():
     assert estimate_tokens("") == 1
     assert estimate_tokens("abcd") == 1
     assert estimate_tokens("a" * 400) == 100
+
+
+def test_anchor_temporal_prompt_updates_live():
+    import datetime as dt
+
+    prompt = (
+        "Instructions.\nCurrent Date & Time: Tuesday, November 03, 2026, 11:59 PM\n"
+        "Current Day of Week: Tuesday\nEnd of instructions."
+    )
+    state = ConversationState(system_prompt=prompt)
+    messages = state.messages()
+    sys_content = messages[0]["content"]
+    assert "Current Date & Time:" in sys_content
+    assert "Current Day of Week:" in sys_content
+
+    # Call with simulated next day
+    from architect.brain.conversation import anchor_temporal_prompt
+
+    next_day = dt.datetime(2026, 11, 4, 0, 15, tzinfo=dt.UTC)
+    anchored = anchor_temporal_prompt(prompt, now=next_day)
+    assert "Wednesday, November 04, 2026, 12:15 AM" in anchored
+    assert "Current Day of Week: Wednesday" in anchored

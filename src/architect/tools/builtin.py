@@ -46,12 +46,34 @@ class EchoTool(Tool):
 
 def default_registry(
     *,
+    settings: Any = None,
     permissions: PermissionManager | None = None,
     reminder_service: Any = None,
     fact_store: Any = None,
+    note_index: Any = None,
     journal_dir: str | Path = "~/Journal",
 ) -> ToolRegistry:
     """Build the default tool registry with all available tools configured."""
+    if settings is not None:
+        if permissions is None:
+            permissions = PermissionManager(
+                paths_config=settings.paths,
+                security_config=settings.security,
+            )
+        if reminder_service is None:
+            from architect.scheduler.service import ReminderService
+
+            reminder_service = ReminderService()
+        if fact_store is None:
+            from architect.memory.facts import FactStore
+
+            fact_store = FactStore()
+        if note_index is None:
+            from architect.memory.index import NoteIndex
+
+            note_index = NoteIndex()
+        journal_dir = settings.paths.journal_dir
+
     tools: list[Tool] = [GetTimeTool(), EchoTool()]
 
     if reminder_service is not None:
@@ -75,6 +97,11 @@ def default_registry(
                 ListFactsTool(fact_store),
             ]
         )
+
+    if note_index is not None:
+        from architect.tools.notes import SearchNotesTool
+
+        tools.append(SearchNotesTool(note_index, permissions=permissions))
 
     if permissions is not None:
         from architect.tools.apps import OpenAppTool

@@ -60,10 +60,15 @@ class PromptBuilder:
     ) -> str:
         tool_list = self._format_tools(tools)
         current = now or datetime.now().astimezone()
+        time_str = current.strftime("%I:%M %p").lstrip("0")
+        formatted_dt = f"{current.strftime('%A, %B %d, %Y')}, {time_str}"
+        day_str = current.strftime("%A")
+
         values = {
             "assistant_name": profile.name,
             "user_address": profile.user_address,
-            "current_datetime": current.isoformat(timespec="seconds"),
+            "current_datetime": formatted_dt,
+            "current_day": day_str,
             "tool_list": tool_list,
         }
         prompt = Template(self._template).safe_substitute(values)

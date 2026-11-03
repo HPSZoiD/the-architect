@@ -106,3 +106,4 @@ Load with launchctl:
 ```bash
 launchctl load ~/Library/LaunchAgents/com.architect.daemon.plist
 ```
+

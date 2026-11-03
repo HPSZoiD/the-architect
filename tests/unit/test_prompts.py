@@ -16,7 +16,8 @@ def test_build_injects_profile_tools_and_time():
     )
     assert "Korvus" in prompt
     assert "chief" in prompt
-    assert "2026-11-03T09:30:00+00:00" in prompt
+    assert "Tuesday, November 03, 2026" in prompt
+    assert "9:30 AM" in prompt
     assert "get_time" in prompt
     assert "echo" in prompt
 
@@ -57,3 +58,15 @@ def test_custom_voice_addendum_is_used():
     assert builder.build(profile=ProfileConfig(name="X"), tools=[], voice=True) == (
         "Base\n\nSpeak briefly.\n"
     )
+
+
+def test_system_prompt_governance_directives():
+    builder = PromptBuilder()
+    prompt = builder.build(profile=ProfileConfig(name="Korvus", user_address="sir"), tools=[])
+    assert "TEMPORAL AWARENESS (STRICT)" in prompt
+    assert "EXECUTION BIAS" in prompt
+    assert "OUTPUT FORMATTING & BREVITY" in prompt
+    assert "NEVER use Markdown tables" in prompt
+    assert "CLARIFICATION GATE" in prompt
+    assert "Current Date & Time:" in prompt
+    assert "Current Day of Week:" in prompt

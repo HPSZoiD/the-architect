@@ -7,8 +7,24 @@ is always retained; the oldest complete turns are dropped first.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import re
 from typing import Any
+
+_TIME_ANCHOR_RE = re.compile(r"Current Date & Time: [^\n]+")
+_DAY_ANCHOR_RE = re.compile(r"Current Day of Week: [^\n]+")
+
+
+def anchor_temporal_prompt(prompt: str, now: dt.datetime | None = None) -> str:
+    """Dynamically update temporal anchor to the exact current datetime."""
+    current = now or dt.datetime.now().astimezone()
+    time_str = current.strftime("%I:%M %p").lstrip("0")
+    formatted_dt = f"{current.strftime('%A, %B %d, %Y')}, {time_str}"
+    day_str = current.strftime("%A")
+
+    updated = _TIME_ANCHOR_RE.sub(f"Current Date & Time: {formatted_dt}", prompt)
+    return _DAY_ANCHOR_RE.sub(f"Current Day of Week: {day_str}", updated)
 
 
 def estimate_tokens(value: Any) -> int:
@@ -38,10 +54,14 @@ class ConversationState:
         self._trim()
 
     def messages(self) -> list[dict[str, Any]]:
-        return [{"role": "system", "content": self.system_prompt}, *self.history]
+        live_prompt = anchor_temporal_prompt(self.system_prompt)
+        return [{"role": "system", "content": live_prompt}, *self.history]
 
     def reset(self) -> None:
         self.history.clear()
+
+    def update_system_prompt(self, new_prompt: str) -> None:
+        self.system_prompt = new_prompt
 
     def total_tokens(self) -> int:
         tokens = estimate_tokens(self.system_prompt) + 4

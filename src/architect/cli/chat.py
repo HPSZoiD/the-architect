@@ -7,7 +7,9 @@ prints routing decisions and tool calls when `--verbose` is set.
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
+from typing import Any
 
 from architect.brain.agent import Agent, AgentEvent
 from architect.brain.conversation import ConversationState
@@ -50,12 +52,19 @@ async def run_chat(*, verbose: bool = False, config_dir: str | None = None) -> i
     setup_logging(settings.logging.level, settings.logging.dir, console=False)
     logger = get_logger("cli.chat")
     builder = PromptBuilder()
-    registry = default_registry()
+    registry = default_registry(settings=settings)
     router = Router(settings.router)
     conversation = ConversationState(
         system_prompt=builder.build(profile=settings.profile, tools=registry.list_tools()),
         token_budget=settings.agent.history_token_budget,
     )
+
+    async def cli_confirm(tool: Any, args: dict[str, Any], prompt_reason: str) -> bool:
+        print(f"\n[CONFIRMATION REQUIRED] {prompt_reason}")
+        print(f"Tool: {tool.name}")
+        print(f"Arguments: {json.dumps(args, indent=2)}")
+        ans = await asyncio.to_thread(input, "Authorize this action? [y/N]: ")
+        return ans.strip().lower() in ("y", "yes")
 
     providers: dict[str, LLMProvider] = {}
 
@@ -71,6 +80,7 @@ async def run_chat(*, verbose: bool = False, config_dir: str | None = None) -> i
         router=router,
         conversation=conversation,
         max_tool_steps=settings.agent.max_tool_steps,
+        confirm_fn=cli_confirm,
     )
 
     print("The Architect - text brain. Type /help for commands, /quit to exit.")

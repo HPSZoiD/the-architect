@@ -9,3 +9,4 @@ __all__ = [
     "PidLockError",
     "is_process_alive",
 ]
+
