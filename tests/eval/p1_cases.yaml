@@ -1,0 +1,133 @@
+# Phase 1 eval set (P1-T9).
+# expect_tier: expected router output for every case.
+# expect_tool: only for tool-use cases; checked by the live runner.
+
+- id: fast-01
+  input: "What is 2+2?"
+  expect_tier: fast
+
+- id: fast-02
+  input: "What time is it?"
+  expect_tier: fast
+
+- id: fast-03
+  input: "Say hello to me."
+  expect_tier: fast
+
+- id: fast-04
+  input: "Repeat the word alpha."
+  expect_tier: fast
+
+- id: fast-05
+  input: "Convert 10 kilometers to miles."
+  expect_tier: fast
+
+- id: fast-06
+  input: "What day is today?"
+  expect_tier: fast
+
+- id: fast-07
+  input: "Thank you, that is all for now."
+  expect_tier: fast
+
+- id: fast-08
+  input: "Define the word serendipity."
+  expect_tier: fast
+
+- id: fast-09
+  input: "Flip a coin for me."
+  expect_tier: fast
+
+- id: fast-10
+  input: "Tell me a one-line joke."
+  expect_tier: fast
+
+- id: heavy-01
+  input: "Plan my week around these four goals: ship the report, exercise three times, call my parents, and read one book."
+  expect_tier: heavy
+
+- id: heavy-02
+  input: "Analyze the trade-offs between renting and buying a home in the next two years."
+  expect_tier: heavy
+
+- id: heavy-03
+  input: "Design a three-month study schedule for learning piano while working full-time."
+  expect_tier: heavy
+
+- id: heavy-04
+  input: "Compare three note-taking systems and recommend the best one for me."
+  expect_tier: heavy
+
+- id: heavy-05
+  input: "Break down how I should approach a career change, step by step."
+  expect_tier: heavy
+
+- id: heavy-06
+  input: "Create a strategy for launching a small weekly newsletter."
+  expect_tier: heavy
+
+- id: heavy-07
+  input: "Evaluate the pros and cons of moving to a new city for a new job."
+  expect_tier: heavy
+
+- id: heavy-08
+  input: "Research and outline a presentation on local-first software."
+  expect_tier: heavy
+
+- id: heavy-09
+  input: "Prioritize these five projects and explain why you chose that order."
+  expect_tier: heavy
+
+- id: heavy-10
+  input: "Refactor my weekly review process and suggest a better system."
+  expect_tier: heavy
+
+- id: tool-01
+  input: "What time is it?"
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-02
+  input: "Tell me what time it is right now."
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-03
+  input: "What is the current date and time?"
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-04
+  input: "What is today's date?"
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-05
+  input: "Give me the current local time."
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-06
+  input: "What is the exact time in my timezone?"
+  expect_tier: fast
+  expect_tool: get_time
+
+- id: tool-07
+  input: "Echo back the exact phrase: testing one two."
+  expect_tier: fast
+  expect_tool: echo
+
+- id: tool-08
+  input: "Please repeat the word delta."
+  expect_tier: fast
+  expect_tool: echo
+
+- id: tool-09
+  input: "Say this back to me exactly: hello world."
+  expect_tier: fast
+  expect_tool: echo
+
+- id: tool-10
+  input: "Repeat the phrase beta gamma verbatim."
+  expect_tier: fast
+  expect_tool: echo

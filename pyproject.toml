@@ -65,7 +65,8 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --basetemp=.pytest_temp"
 markers = [
     "hardware: requires real mic/speakers/keys, run manually (deselect with -m 'not hardware')",
 ]

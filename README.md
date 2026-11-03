@@ -23,6 +23,24 @@ copy .env.example .env    # then fill in your API keys
 .venv\Scripts\ruff.exe check src tests scripts
 ```
 
+## Text assistant (Phase 1)
+
+```powershell
+.venv\Scripts\architect.exe chat
+.venv\Scripts\architect.exe chat --verbose   # show routing + tool calls
+```
+
+Slash commands: `/fast`, `/heavy`, `/auto`, `/reset`, `/quit`, `/help`.
+
+Run the routing/tool eval:
+
+```powershell
+.venv\Scripts\python.exe scripts\eval_p1.py          # routing only (offline)
+.venv\Scripts\python.exe scripts\eval_p1.py --live   # also exercise tools
+```
+
+Routing lives in `config.yaml` under `router:`; agent limits under `agent:`.
+
 ## Hardware spike scripts (P0, manual)
 
 | Script | What it measures |
