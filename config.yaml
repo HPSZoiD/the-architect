@@ -1,0 +1,48 @@
+# The Architect - non-secret configuration. Secrets live in .env, never here.
+profile:
+  name: "Architect"          # what the assistant calls itself
+  user_address: "sir"        # how it addresses the user
+
+model:
+  fast:
+    provider: openai_compatible   # openai_compatible | anthropic
+    model: "llama-3.1-8b-instant" # EXAMPLE ONLY - P0-T7 verifies against live API
+    temperature: 0.3
+    timeout_s: 30
+  heavy:
+    provider: openai_compatible
+    model: "llama-3.3-70b-versatile" # EXAMPLE ONLY - swap to best planning model
+    temperature: 0.4
+    timeout_s: 60
+
+audio:
+  input_device: null          # null = OS default; P0-T2 P2 lists devices
+  output_device: null
+  sample_rate: 16000
+  silence_timeout_ms: 700
+  wake_word:
+    enabled: false            # feature-flagged until P0-T8 proves it
+    model: "hey_jarvis"
+    threshold: 0.5
+  stt:
+    model_size: "base.en"     # EXAMPLE ONLY - verify speed/accuracy tradeoff in P0-T5
+    device: auto              # auto | cpu | cuda
+    compute_type: auto
+  tts:
+    voice: "af_heart"         # EXAMPLE ONLY
+    speed: 1.0
+
+paths:
+  journal_dir: "~/Journal"
+  allowed_paths:
+    - "~/Journal"
+    - "~/Documents/SecondBrain"
+    - "~/Schedule"
+
+logging:
+  level: INFO
+  dir: "~/.architect/logs"    # JSON lines; never full audio or secrets
+
+features:
+  voice_enabled: false
+  wake_word_enabled: false

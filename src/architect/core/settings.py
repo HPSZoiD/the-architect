@@ -1,0 +1,161 @@
+"""Typed configuration loading (P0-T2).
+
+Loads `config.yaml` (non-secret config) + `.env` / environment (secrets).
+Secrets are never stored in config.yaml. All provider/model choices come from
+here - never hard-coded.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Self
+
+import yaml
+from dotenv import dotenv_values
+from pydantic import BaseModel, ConfigDict, Field
+
+DEFAULT_CONFIG_FILENAMES = ("config.yaml", "config.yml")
+
+
+class ConfigError(Exception):
+    """Raised when the configuration is missing, malformed, or incomplete."""
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class LLMConfig(_Strict):
+    provider: str = "openai_compatible"
+    model: str
+    temperature: float = 0.3
+    timeout_s: float = 30.0
+
+
+class ModelConfig(_Strict):
+    fast: LLMConfig
+    heavy: LLMConfig
+
+
+class WakeWordConfig(_Strict):
+    enabled: bool = False
+    model: str = "hey_jarvis"
+    threshold: float = 0.5
+
+
+class STTConfig(_Strict):
+    model_size: str = "base.en"
+    device: str = "auto"
+    compute_type: str = "auto"
+
+
+class TTSConfig(_Strict):
+    voice: str = "af_heart"
+    speed: float = 1.0
+
+
+class AudioConfig(_Strict):
+    input_device: int | None = None
+    output_device: int | None = None
+    sample_rate: int = 16000
+    silence_timeout_ms: int = 700
+    wake_word: WakeWordConfig = WakeWordConfig()
+    stt: STTConfig = STTConfig()
+    tts: TTSConfig = TTSConfig()
+
+
+class PathsConfig(_Strict):
+    journal_dir: str = "~/Journal"
+    allowed_paths: list[str] = Field(default_factory=list)
+
+
+class LoggingConfig(_Strict):
+    level: str = "INFO"
+    dir: str = "~/.architect/logs"
+
+
+class FeaturesConfig(_Strict):
+    voice_enabled: bool = False
+    wake_word_enabled: bool = False
+
+
+class ProfileConfig(_Strict):
+    name: str = "Architect"
+    user_address: str = "sir"
+
+
+class Settings(_Strict):
+    """Root settings object. Secrets are read via `secret()` from the env."""
+
+    profile: ProfileConfig = ProfileConfig()
+    model: ModelConfig
+    audio: AudioConfig = AudioConfig()
+    paths: PathsConfig = PathsConfig()
+    logging: LoggingConfig = LoggingConfig()
+    features: FeaturesConfig = FeaturesConfig()
+
+    @classmethod
+    def load(cls, config_dir: str | Path | None = None) -> Self:
+        """Load settings from `<config_dir>/config.yaml`.
+
+        `config_dir` defaults to the current working directory, so users can
+        override settings per project. Missing file is an error; missing
+        optional sections get defaults.
+        """
+        base = Path(config_dir) if config_dir else Path.cwd()
+        path = _find_config(base)
+        if path is None:
+            hint = ", ".join(DEFAULT_CONFIG_FILENAMES)
+            raise ConfigError(
+                f"Configuration file not found: looked for {hint} in {base}. "
+                "Create a config.yaml (see .env.example and README.md)."
+            )
+        try:
+            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            raise ConfigError(f"Configuration file {path} is not valid YAML: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise ConfigError(
+                f"Configuration file {path} must contain a YAML mapping at top level."
+            )
+        try:
+            return cls.model_validate(raw)
+        except Exception as exc:  # pydantic.ValidationError and friends
+            raise ConfigError(f"Configuration file {path} is invalid: {exc}") from exc
+
+    def secret(self, key: str, *, required: bool = True) -> str | None:
+        """Read a secret from the environment / .env.
+
+        Uses nested key naming: e.g. `model.fast.api_key` ->
+        env var `ARCHITECT_MODEL_FAST_API_KEY` (dotenv-supported).
+        """
+        env_name = f"ARCHITECT_{key.upper().replace('.', '_')}"
+        value = dotenv_values(".env").get(env_name) or None
+        if value is None:
+            import os
+
+            value = os.environ.get(env_name)
+        if value is None and required:
+            raise ConfigError(
+                f"Missing required secret '{env_name}'. "
+                "Add it to your .env file (see .env.example)."
+            )
+        return value
+
+
+def _find_config(base: Path) -> Path | None:
+    for name in DEFAULT_CONFIG_FILENAMES:
+        candidate = base / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def deep_get(data: dict[str, Any], dotted_key: str) -> Any | None:
+    """Fetch a nested value from raw config by dotted path (for tests/scripts)."""
+    cur: Any = data
+    for part in dotted_key.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
