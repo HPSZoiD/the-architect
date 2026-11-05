@@ -25,6 +25,7 @@ from architect.scheduler.time_parse import ParsedTime, parse_time
 ReminderCallback = Callable[[str, str], Awaitable[None] | None]
 
 _ACTIVE_DISPATCHER: ReminderCallback | None = None
+_ACTIVE_LOOP: asyncio.AbstractEventLoop | None = None
 _RUNNER_TASKS: set[asyncio.Task[Any]] = set()
 
 
@@ -32,13 +33,31 @@ def _reminder_job_runner(reminder_id: str, message: str) -> None:
     """Module-level entry point called by APScheduler when a job triggers.
 
     Must remain top-level so it can be unpickled from SQLite across restarts.
+    Dispatches safely whether invoked from the asyncio thread or a thread pool.
     """
     if _ACTIVE_DISPATCHER is not None:
         res = _ACTIVE_DISPATCHER(reminder_id, message)
         if asyncio.iscoroutine(res):
-            task = asyncio.create_task(res)
-            _RUNNER_TASKS.add(task)
-            task.add_done_callback(_RUNNER_TASKS.discard)
+            if _ACTIVE_LOOP is not None and _ACTIVE_LOOP.is_running():
+                try:
+                    # If we are already in the loop thread
+                    current_loop = asyncio.get_running_loop()
+                    if current_loop is _ACTIVE_LOOP:
+                        task = current_loop.create_task(res)
+                        _RUNNER_TASKS.add(task)
+                        task.add_done_callback(_RUNNER_TASKS.discard)
+                        return
+                except RuntimeError:
+                    pass
+                asyncio.run_coroutine_threadsafe(res, _ACTIVE_LOOP)
+            else:
+                try:
+                    loop = asyncio.get_running_loop()
+                    task = loop.create_task(res)
+                    _RUNNER_TASKS.add(task)
+                    task.add_done_callback(_RUNNER_TASKS.discard)
+                except RuntimeError:
+                    asyncio.run(res)
 
 
 @dataclass(slots=True)
@@ -105,18 +124,20 @@ class ReminderService:
             )
 
     async def start(self) -> None:
-        global _ACTIVE_DISPATCHER
+        global _ACTIVE_DISPATCHER, _ACTIVE_LOOP
         _ACTIVE_DISPATCHER = self._dispatch_fire
+        _ACTIVE_LOOP = asyncio.get_running_loop()
         if not self._scheduler.running:
             self._scheduler.start()
             self._logger.info("reminder service started", extra={"db": str(self.db_path)})
 
     async def shutdown(self) -> None:
-        global _ACTIVE_DISPATCHER
+        global _ACTIVE_DISPATCHER, _ACTIVE_LOOP
         if self._scheduler.running:
             self._scheduler.shutdown(wait=False)
             self._logger.info("reminder service stopped")
         _ACTIVE_DISPATCHER = None
+        _ACTIVE_LOOP = None
 
     async def _dispatch_fire(self, reminder_id: str, message: str) -> None:
         self._logger.info("reminder firing", extra={"id": reminder_id, "detail": message})

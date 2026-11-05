@@ -15,29 +15,32 @@ from architect.audio.types import AudioClip, Transcript
 # Silence harmless HuggingFace hub symlinks warning on Windows without Developer Mode
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
+# --- Windows: pre-load CUDA 12 wheel DLLs at module import time ---
+# ctranslate2 (used by faster-whisper) probes for CUDA at import; the DLL
+# directories must be registered before the first import of ctranslate2.
+if sys.platform == "win32":
+    import ctypes
+    from pathlib import Path as _Path
+
+    _prefix = _Path(sys.prefix)
+    for _bin_dir in _prefix.glob("Lib/site-packages/nvidia/*/bin"):
+        _p = str(_bin_dir)
+        if _p not in os.environ.get("PATH", ""):
+            os.environ["PATH"] = _p + os.pathsep + os.environ.get("PATH", "")
+        with contextlib.suppress(Exception):
+            os.add_dll_directory(_p)
+    _cublas_dir = _prefix / "Lib" / "site-packages" / "nvidia" / "cublas" / "bin"
+    if _cublas_dir.is_dir():
+        for _dll in ("cublasLt64_12.dll", "cublas64_12.dll"):
+            _dll_path = _cublas_dir / _dll
+            if _dll_path.is_file():
+                with contextlib.suppress(Exception):
+                    ctypes.CDLL(str(_dll_path))
+    del _Path, _prefix, _bin_dir, _p, _cublas_dir
+
 
 def _setup_windows_cuda_dlls() -> None:
-    """Register CUDA 12 wheel DLL directories on Windows for faster-whisper/ctranslate2."""
-    if sys.platform != "win32":
-        return
-    import ctypes
-    from pathlib import Path
-
-    prefix = Path(sys.prefix)
-    for bin_dir in prefix.glob("Lib/site-packages/nvidia/*/bin"):
-        p_str = str(bin_dir)
-        if p_str not in os.environ.get("PATH", ""):
-            os.environ["PATH"] = p_str + os.pathsep + os.environ.get("PATH", "")
-        with contextlib.suppress(Exception):
-            os.add_dll_directory(p_str)
-
-    cublas_dir = prefix / "Lib" / "site-packages" / "nvidia" / "cublas" / "bin"
-    if cublas_dir.is_dir():
-        for dll_name in ("cublasLt64_12.dll", "cublas64_12.dll"):
-            dll_path = cublas_dir / dll_name
-            if dll_path.is_file():
-                with contextlib.suppress(Exception):
-                    ctypes.CDLL(str(dll_path))
+    """No-op: DLL registration now happens at module import time (see above)."""
 
 
 DEFAULT_HALLUCINATION_FILTERS = (

@@ -166,10 +166,14 @@ class PermissionManager:
             )
 
         try:
-            confirmed = await asyncio.wait_for(
-                confirm_fn(tool, args, prompt),
-                timeout=self.confirm_timeout_s,
-            )
+            raw_res = confirm_fn(tool, args, prompt)
+            if asyncio.iscoroutine(raw_res) or isinstance(raw_res, asyncio.Future):
+                confirmed = await asyncio.wait_for(
+                    raw_res,
+                    timeout=self.confirm_timeout_s,
+                )
+            else:
+                confirmed = bool(raw_res)
         except TimeoutError as exc:
             raise ConfirmationTimeoutError(
                 f"Confirmation for tool '{tool.name}' timed out after {self.confirm_timeout_s}s (default deny)."
