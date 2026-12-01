@@ -99,6 +99,7 @@ async def run_voice(
         language=audio.stt.language,
         beam_size=audio.stt.beam_size,
         vad_filter=audio.stt.vad_filter,
+        vad_parameters=audio.stt.vad_parameters.model_dump() if audio.stt.vad_filter else None,
         hallucination_filters=audio.stt.hallucination_filters,
     )
     tts = KokoroTTS(

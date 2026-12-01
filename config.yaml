@@ -94,6 +94,12 @@ audio:
     language: "en"
     beam_size: 1
     vad_filter: true
+    vad_parameters:           # Silero-VAD tuning for our 700 ms silence endpointing
+      threshold: 0.5
+      min_speech_duration_ms: 0
+      min_silence_duration_ms: 200   # was 2000ms default — caused word-drop on short clips
+      speech_pad_ms: 200
+      max_speech_duration_s: 30
     hallucination_filters:    # known Whisper silence artifacts
       - "thank you"
       - "thanks for watching"

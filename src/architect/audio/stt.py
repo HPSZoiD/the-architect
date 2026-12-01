@@ -84,6 +84,7 @@ class FasterWhisperSTT(SpeechToText):
         language: str | None = "en",
         beam_size: int = 1,
         vad_filter: bool = True,
+        vad_parameters: dict[str, Any] | None = None,
         hallucination_filters: list[str] | tuple[str, ...] | None = None,
     ) -> None:
         self.model_size = model_size
@@ -92,6 +93,15 @@ class FasterWhisperSTT(SpeechToText):
         self.language = language
         self.beam_size = beam_size
         self.vad_filter = vad_filter
+        # Tuned VAD defaults: min_silence_duration_ms=200 so Whisper's internal Silero VAD
+        # doesn't wait 2 s to close a segment (our endpointing cuts at 700 ms).
+        self.vad_parameters: dict[str, Any] = vad_parameters if vad_parameters is not None else {
+            "threshold": 0.5,
+            "min_speech_duration_ms": 0,
+            "min_silence_duration_ms": 200,
+            "speech_pad_ms": 200,
+            "max_speech_duration_s": 30,
+        }
         self.hallucination_filters = tuple(
             hallucination_filters
             if hallucination_filters is not None
@@ -133,13 +143,15 @@ class FasterWhisperSTT(SpeechToText):
 
         model = self._ensure_model()
         audio = np.asarray(clip.samples, dtype=np.float32)
+        transcribe_kwargs: dict[str, Any] = {
+            "language": self.language,
+            "beam_size": self.beam_size,
+            "vad_filter": self.vad_filter,
+        }
+        if self.vad_filter and self.vad_parameters:
+            transcribe_kwargs["vad_parameters"] = self.vad_parameters
         try:
-            segments, info = model.transcribe(
-                audio,
-                language=self.language,
-                beam_size=self.beam_size,
-                vad_filter=self.vad_filter,
-            )
+            segments, info = model.transcribe(audio, **transcribe_kwargs)
             collected = list(segments)
         except Exception as exc:
             msg = str(exc).lower()
@@ -154,12 +166,7 @@ class FasterWhisperSTT(SpeechToText):
                     compute_type="int8",
                 )
                 try:
-                    segments, info = self._model.transcribe(
-                        audio,
-                        language=self.language,
-                        beam_size=self.beam_size,
-                        vad_filter=self.vad_filter,
-                    )
+                    segments, info = self._model.transcribe(audio, **transcribe_kwargs)
                     collected = list(segments)
                 except Exception as inner_exc:
                     raise SpeechToTextError(f"Transcription failed: {inner_exc}") from inner_exc

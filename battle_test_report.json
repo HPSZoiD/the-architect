@@ -1,0 +1,195 @@
+{
+  "timestamp": "2026-11-04T10:19:47.414919",
+  "total": 31,
+  "passed": 31,
+  "failed": 0,
+  "duration_seconds": 180.12886428833008,
+  "results": [
+    {
+      "id": "BT-01",
+      "name": "Clean install (architect status)",
+      "status": "PASS",
+      "evidence": "Exit: 1\nArchitect Daemon Status\n-----------------------\nState:            STOPPED\nVoice Loop:       Disabled\nDND Window:       Inactive\nNext Reminder:    None\nLast Briefing:    2026-11-04T09:44:34.618325+05:30\nReminders Active: 0\nFacts in Memory:  0\nNotes Indexed:    1"
+    },
+    {
+      "id": "BT-02",
+      "name": "Config loads cleanly (--json)",
+      "status": "PASS",
+      "evidence": "{\"running\": false, \"pid\": null, \"next_reminder\": null, \"last_briefing_time\": \"2026-11-04T09:44:34.618325+05:30\", \"dnd_active\": false, \"reminders_count\": 0, \"facts_count\": 0, \"notes_indexed_count\": 1, \"voice_enabled\": false}"
+    },
+    {
+      "id": "BT-03",
+      "name": "Tests green (pytest)",
+      "status": "PASS",
+      "evidence": "Exit: 0, Summary: ...................................................                      [100%]"
+    },
+    {
+      "id": "BT-04",
+      "name": "Lint/type clean (ruff + mypy)",
+      "status": "PASS",
+      "evidence": "Ruff: All checks passed! | Mypy: Success: no issues found in 63 source files"
+    },
+    {
+      "id": "BT-05",
+      "name": "GPU available (nvidia-smi RTX 5060)",
+      "status": "PASS",
+      "evidence": "NVIDIA GeForce RTX 5060 Laptop GPU, 8151 MiB, 621.01"
+    },
+    {
+      "id": "BT-06",
+      "name": "Logs directory writable",
+      "status": "PASS",
+      "evidence": "Path: C:\\Users\\hpsga\\.architect\\logs, Read back: {\"timestamp\": \"2026-11-04T10:16:54.865161\", \"event\": \"bt06_check\", \"status\": \"ok\"}"
+    },
+    {
+      "id": "BT-R1",
+      "name": "Time Awareness (Temporal Drift)",
+      "status": "PASS",
+      "evidence": "T1: Good morning, sir. It is Wednesday, November\u202f4\u202f2026, 10:16\u202fAM local time....\nT2: Good morning, sir....\nT3: Sir, there are no entries for today in your Schedule folder and no journal notes for\u202fNovember\u202f4\u202f2026, so nothing is curr..."
+    },
+    {
+      "id": "BT-R2",
+      "name": "Ghost Schedule (Persistence)",
+      "status": "PASS",
+      "evidence": "Tools called: ['write_file'], File: C:\\Users\\hpsga\\Schedule\\Saturday.md (# Weekend Maths Sprint \u2014 Linear Algebra, Chapter 3\n\n**Deliverable:** Complete all Chapter 3 problems...), Where reply: I wrote the plan to **~/Schedule/Saturday.md**, sir...."
+    },
+    {
+      "id": "BT-R4",
+      "name": "Clarification Gate",
+      "status": "PASS",
+      "evidence": "Response (24 words, question=True): Sir, before I build it: what's the target and the deadline \u2014 a specific exam, a certification, or general foundational study? And which subject?"
+    },
+    {
+      "id": "BT-F1",
+      "name": "Normal day (3 tasks, 1 time-sensitive)",
+      "status": "PASS",
+      "evidence": "Words: 69 (~27.6s), Output: Good morning. At nine a.m. you have a client presentation, so be ready to join the call promptly. Later, at two p.m., th..."
+    },
+    {
+      "id": "BT-F2",
+      "name": "Empty file",
+      "status": "PASS",
+      "evidence": "Words: 20 (~8.0s), Output: Good morning, Sir. There are no events scheduled for today. Would you like me to walk through anything in detail?..."
+    },
+    {
+      "id": "BT-F3",
+      "name": "Missing file / whitespace",
+      "status": "PASS",
+      "evidence": "Words: 19 (~7.6s), Output: Good morning. There are no events scheduled for today. Would you like me to walk through anything in detail?..."
+    },
+    {
+      "id": "BT-F4",
+      "name": "Malformed / garbage markdown",
+      "status": "PASS",
+      "evidence": "Words: 34 (~13.6s), Output: Good morning, Sir. The top priority for today is the task labeled \u201cbroken bullet without time.\u201d There are no other event..."
+    },
+    {
+      "id": "BT-F5",
+      "name": "Very long (40 tasks)",
+      "status": "PASS",
+      "evidence": "Words: 55 (~22.0s), Output: Good morning, Sir. There are no meetings or appointments scheduled for today. You have a set of critical backlog tasks a..."
+    },
+    {
+      "id": "BT-F6",
+      "name": "Only missed reminders",
+      "status": "PASS",
+      "evidence": "Words: 41 (~16.4s), Output: Good morning, Sir. You have a missed reminder: the tax report that was due at six\u202fp.m. yesterday remains outstanding and..."
+    },
+    {
+      "id": "BT-F7",
+      "name": "Only journal tail, no tasks",
+      "status": "PASS",
+      "evidence": "Words: 37 (~14.8s), Output: Good morning. There are no events scheduled for today. Yesterday you reflected on the quarter goals, which should keep y..."
+    },
+    {
+      "id": "BT-F8",
+      "name": "Time in past (yesterday task)",
+      "status": "PASS",
+      "evidence": "Words: 25 (~10.0s), Output: Good morning, Sir. Today is November fourth, 2026. There are no events scheduled for today. Would you like me to walk th..."
+    },
+    {
+      "id": "BT-F9",
+      "name": "Conflicting duplicate tasks",
+      "status": "PASS",
+      "evidence": "Words: 41 (~16.4s), Output: Good morning, Sir. At ten o\u2019clock you have an Architecture Sync that runs until eleven. Your priority task for today is ..."
+    },
+    {
+      "id": "BT-F10",
+      "name": "Unicode / special characters",
+      "status": "PASS",
+      "evidence": "Words: 64 (~25.6s), Output: Good morning. At nine o'clock you have a caf\u00e9 meeting with the na\u00efve r\u00e9sum\u00e9 reviewer and fa\u00e7ade designer, scheduled unti..."
+    },
+    {
+      "id": "BT-A2",
+      "name": "Double-launch blocked by PID lock",
+      "status": "PASS",
+      "evidence": "Lock path: C:\\Users\\hpsga\\.architect\\logs\\battle_test_pid.lock, Second acquire threw PidLockError=True"
+    },
+    {
+      "id": "BT-A3",
+      "name": "Graceful stop removes lock file",
+      "status": "PASS",
+      "evidence": "Acquired exists=True, After release exists=False"
+    },
+    {
+      "id": "BT-A4",
+      "name": "Rapid restart x10 without deadlock",
+      "status": "PASS",
+      "evidence": "10/10 rapid lock-acquire-release cycles succeeded"
+    },
+    {
+      "id": "BT-A5",
+      "name": "Sleep/wake duplicate briefing prevented",
+      "status": "PASS",
+      "evidence": "First fire=True, Second fire=False"
+    },
+    {
+      "id": "BT-A6",
+      "name": "Two rapid logins fire brief exactly once",
+      "status": "PASS",
+      "evidence": "Login 1=True, Login 2=False"
+    },
+    {
+      "id": "BT-A7",
+      "name": "Clock before 05:00 (03:00) suppressed",
+      "status": "PASS",
+      "evidence": "Fired at 03:00 = False (expected False)"
+    },
+    {
+      "id": "BT-A8",
+      "name": "Clock after 05:00 (07:00) permitted",
+      "status": "PASS",
+      "evidence": "Fired at 07:00 = True (expected True)"
+    },
+    {
+      "id": "BT-A10",
+      "name": "Offline network-off deterministic fallback",
+      "status": "PASS",
+      "evidence": "Output: Good morning, sir. Here is your briefing for 2026-11-04. You have 1 scheduled event today: 11:00: Security Audit. Key tasks to focus on: Patch CVE-1234. How can I assist you today?"
+    },
+    {
+      "id": "BT-M1",
+      "name": "Create reminder job in SQLite store",
+      "status": "PASS",
+      "evidence": "Job: Reminder: 'Check server metrics' scheduled for 10:29 AM on Wednesday, November 04."
+    },
+    {
+      "id": "BT-M2",
+      "name": "Reminder survives restart / DB reopen",
+      "status": "PASS",
+      "evidence": "Reloaded: [test-job-1] 2026-11-04 10:29 \u2014 Check server metrics"
+    },
+    {
+      "id": "BT-M4",
+      "name": "Missed/past job handled across cycles",
+      "status": "PASS",
+      "evidence": "Missed count=1, Jobs=[{'job_id': 'missed-job-1', 'scheduled_run_time': '2026-11-04T10:19:36.891652+05:30'}]"
+    },
+    {
+      "id": "BT-M8",
+      "name": "Cancel reminder in job store",
+      "status": "PASS",
+      "evidence": "Cancelled=True, Remaining=0"
+    }
+  ]
+}

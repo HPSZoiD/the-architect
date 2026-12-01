@@ -44,6 +44,20 @@ def test_faster_whisper_config_is_stored_without_loading():
     assert stt.model_size == "tiny.en"
     assert stt.beam_size == 3
     assert stt.hallucination_filters == ("nope",)
+    # vad_parameters default tunes min_silence_duration_ms to 200 (was 2000 upstream)
+    assert stt.vad_parameters["min_silence_duration_ms"] == 200
+    stt.close()
+
+
+def test_faster_whisper_vad_parameters_custom():
+    custom_vad = {"threshold": 0.6, "min_silence_duration_ms": 500, "speech_pad_ms": 100}
+    stt = FasterWhisperSTT(
+        model_size="tiny.en",
+        device="cpu",
+        compute_type="int8",
+        vad_parameters=custom_vad,
+    )
+    assert stt.vad_parameters["min_silence_duration_ms"] == 500
     stt.close()
 
 

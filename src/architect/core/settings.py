@@ -123,6 +123,21 @@ class WakeWordConfig(_Strict):
     threshold: float = 0.5
 
 
+class WhisperVADConfig(_Strict):
+    """Silero-VAD parameters passed to faster-whisper when vad_filter=True.
+
+    Defaults are tuned for our short-clip pipeline (700 ms silence endpointing):
+    - min_silence_duration_ms=200 so Whisper doesn't wait 2 s before closing a segment.
+    - speech_pad_ms=200 preserves a small context pad at clip boundaries.
+    """
+
+    threshold: float = 0.5
+    min_speech_duration_ms: int = 0
+    min_silence_duration_ms: int = 200
+    speech_pad_ms: int = 200
+    max_speech_duration_s: float = 30
+
+
 class STTConfig(_Strict):
     model_size: str = "base.en"
     device: str = "auto"
@@ -130,6 +145,7 @@ class STTConfig(_Strict):
     language: str | None = "en"
     beam_size: int = 1
     vad_filter: bool = True
+    vad_parameters: WhisperVADConfig = Field(default_factory=WhisperVADConfig)
     hallucination_filters: list[str] = Field(
         default_factory=lambda: list(DEFAULT_HALLUCINATION_FILTERS)
     )
